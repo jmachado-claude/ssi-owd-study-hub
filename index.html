@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSI Open Water Diver — Study Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            abyss: '#040d1a',
+            deep: '#07172b',
+            ocean: '#0b2545',
+            marine: '#133c68',
+            cyanGlow: '#00d4ff',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom range sliders for interactive labs */
+    input[type="range"].depth-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].depth-slider::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #0284c7 45%, #1e3a8a 75%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    input[type="range"].depth-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 9999px;
+      background: #00d4ff;
+      border: 3px solid #040d1a;
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.75);
+      margin-top: -7px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].depth-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].phys-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].phys-slider::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10b981 0%, #0ea5e9 45%, #f59e0b 78%, #ef4444 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    input[type="range"].phys-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 9999px;
+      background: #00d4ff;
+      border: 3px solid #040d1a;
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.75);
+      margin-top: -7px;
+      transition: transform 0.15s ease;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040d1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3a5f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2b5284;
+    }
+  </style>
+</head>
+<body class="bg-abyss text-slate-100 font-sans antialiased min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Mobile Top Bar -->
+  <header class="lg:hidden sticky top-0 z-40 bg-abyss/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-abyss shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4.5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3" />
+        </svg>
+      </div>
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-cyan-400">SSI Study Hub</div>
+        <div id="mobile-header-title" class="text-sm font-bold text-white leading-tight">Course Dashboard</div>
+      </div>
+    </div>
+    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-deep border border-slate-700 text-slate-200">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/60 z-40 lg:hidden"></div>
+
+  <!-- Left Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-deep border-r border-slate-800/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+    <div class="flex flex-col h-full overflow-y-auto">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-5 h-5 text-abyss" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-400 block">Open Water Diver</span>
+          <h1 class="text-base font-extrabold text-white tracking-tight">SSI Study Hub</h1>
+        </div>
+      </div>
+
+      <!-- Overall Progress Mini Bar -->
+      <div class="px-5 py-4 border-b border-slate-800/70 bg-abyss/40">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-400 font-medium">Course Progress</span>
+          <span id="sidebar-progress-text" class="font-mono font-bold text-cyan-300">0 / 6 Passed</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 space-y-1 flex-1" id="sidebar-nav">
+        <button onclick="openDashboard()" id="nav-dashboard"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Course Dashboard</span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+          Chapters (1 – 6)
+        </div>
+        <div id="sidebar-chapters-list" class="space-y-1">
+          <!-- Populated by JS -->
+        </div>
+      </nav>
+
+      <!-- Footer Note -->
+      <div class="p-4 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
+        <span>Pass Mark: <strong class="text-slate-300">80%</strong></span>
+        <span class="font-mono text-emerald-400">Auto-Saved</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: COURSE DASHBOARD                                  -->
+    <!-- ========================================================= -->
+    <section id="dashboard-view" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-ocean via-deep to-slate-900 border border-cyan-500/25 p-6 sm:p-8 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Complete Digital Theory Trainer</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1.5">
+              SSI Open Water Diver — Study Hub
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+              All 6 theory modules in one place. Master the core mechanics, experiment with the interactive physics and nitrogen labs, and pass each chapter's certification-style exam with <strong class="text-white">80% or higher</strong>.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 shrink-0">
+            <button onclick="openChapter(1, 'study')" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-abyss font-bold text-sm transition shadow-lg shadow-cyan-500/20">
+              Start Chapter 1 &rarr;
+            </button>
+            <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-abyss/80 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs font-semibold transition">
+              Reset Progress
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-deep border border-slate-800 p-5">
+          <span class="text-xs text-slate-400 font-medium">Chapters Passed</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="dash-passed-count" class="text-3xl font-extrabold font-mono text-emerald-400">0</span>
+            <span class="text-sm font-mono text-slate-400">/ 6</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Requires ≥80% on chapter exam</p>
+        </div>
+        <div class="rounded-2xl bg-deep border border-slate-800 p-5">
+          <span class="text-xs text-slate-400 font-medium">Average Best Score</span>
+          <div id="dash-avg-score" class="text-3xl font-extrabold font-mono text-cyan-300 mt-1">—</div>
+          <p class="text-xs text-slate-500 mt-1">Across attempted chapters</p>
+        </div>
+        <div class="rounded-2xl bg-deep border border-slate-800 p-5">
+          <span class="text-xs text-slate-400 font-medium">Total Questions Attempted</span>
+          <div id="dash-attempts-count" class="text-3xl font-extrabold font-mono text-white mt-1">0</div>
+          <p class="text-xs text-slate-500 mt-1">Saved locally in browser</p>
+        </div>
+      </div>
+
+      <!-- Inline Reset Confirmation Banner (no confirm()/alert()) -->
+      <div id="reset-confirm-box" class="hidden rounded-2xl bg-rose-950/50 border border-rose-500/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span class="text-sm text-rose-100">Are you sure you want to clear all saved scores and completion badges? This cannot be undone.</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="executeResetProgress()" class="px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-abyss font-bold text-xs">Yes, Reset All</button>
+          <button onclick="cancelResetProgress()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Chapter Cards Grid -->
+      <div>
+        <h3 class="text-lg font-bold text-white mb-4">All 6 Theory Chapters</h3>
+        <div id="dashboard-chapters-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ACTIVE CHAPTER (STUDY MODULE + EXAM SIMULATOR)    -->
+    <!-- ========================================================= -->
+    <section id="chapter-view" class="hidden space-y-6">
+      <!-- Chapter Top Header & Mode Switcher -->
+      <div class="rounded-2xl bg-deep border border-slate-800 p-5 sm:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="ch-badge" class="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">
+              CHAPTER 1
+            </span>
+            <span id="ch-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">
+              Not Attempted
+            </span>
+          </div>
+          <h2 id="ch-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight"></h2>
+          <p id="ch-subtitle" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+        </div>
+
+        <div class="flex bg-abyss p-1.5 rounded-xl border border-slate-800 shrink-0 w-full md:w-auto">
+          <button id="tab-study" onclick="switchChapterTab('study')"
+            class="flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition bg-cyan-500 text-abyss">
+            Study Module
+          </button>
+          <button id="tab-exam" onclick="switchChapterTab('exam')"
+            class="flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white">
+            Exam Simulator
+          </button>
+        </div>
+      </div>
+
+      <!-- STUDY MODULE CONTENT -->
+      <div id="chapter-study-content" class="space-y-6">
+        <!-- Optional Interactive Lab Slot (Ch 1 & Ch 2) -->
+        <div id="chapter-lab-slot"></div>
+        <!-- Theory Cards Grid -->
+        <div id="chapter-theory-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        <!-- CTA to Exam -->
+        <div class="rounded-2xl bg-gradient-to-r from-cyan-950/60 to-ocean border border-cyan-500/30 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 class="text-base sm:text-lg font-bold text-white">Ready to test this chapter?</h4>
+            <p id="ch-exam-cta-desc" class="text-xs sm:text-sm text-slate-300">Pass with 80% or higher to earn your chapter completion badge.</p>
+          </div>
+          <button onclick="switchChapterTab('exam')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-abyss font-bold text-sm transition shadow-lg shadow-cyan-500/20 shrink-0">
+            Start Chapter Exam &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- EXAM SIMULATOR CONTENT -->
+      <div id="chapter-exam-content" class="hidden space-y-6">
+        <!-- Active Exam Panel -->
+        <div id="exam-active-panel" class="space-y-5">
+          <div class="rounded-2xl bg-deep border border-slate-800 p-5 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Certification-Style Assessment</span>
+                <div class="text-sm text-slate-400 font-mono">Passing threshold: 80%</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="px-3 py-1.5 rounded-xl bg-abyss border border-slate-800 text-center">
+                  <span class="text-[10px] uppercase text-slate-400 block">Answered</span>
+                  <span id="exam-answered-count" class="font-mono font-bold text-cyan-300 text-sm">0 / 0</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-abyss border border-slate-800 text-center">
+                  <span class="text-[10px] uppercase text-slate-400 block">Timer</span>
+                  <span id="exam-timer" class="font-mono font-bold text-white text-sm">00:00</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-800/80">
+              <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-deep border border-slate-800 p-6 sm:p-8 shadow-xl">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span id="q-number-label" class="text-xs font-bold uppercase tracking-widest text-cyan-400 font-mono"></span>
+              <button id="btn-flag-question" onclick="toggleFlagCurrent()"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-abyss border-slate-700 text-slate-300 hover:text-amber-300">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+                <span id="flag-btn-text">Flag for Review</span>
+              </button>
+            </div>
+            <h3 id="q-prompt" class="text-lg sm:text-xl font-bold text-white leading-snug mb-6"></h3>
+            <div id="q-options-list" class="space-y-3"></div>
+
+            <div id="exam-warning-box" class="hidden mt-5 p-3.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3">
+              <span id="exam-warning-text"></span>
+              <button onclick="gradeExam()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-abyss font-bold text-xs">Submit Anyway</button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-800">
+              <button id="btn-prev-q" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-abyss hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition disabled:opacity-40">
+                &larr; Previous
+              </button>
+              <div class="flex items-center gap-3">
+                <button id="btn-next-q" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold transition">
+                  Next &rarr;
+                </button>
+                <button onclick="attemptSubmitExam()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss text-sm font-extrabold transition shadow-lg shadow-emerald-500/20">
+                  Submit Exam
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div id="exam-results-panel" class="hidden space-y-6">
+          <div id="results-hero-card" class="rounded-2xl border p-6 sm:p-8 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <span id="result-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+                <h3 id="result-headline" class="text-2xl font-extrabold text-white mt-2"></h3>
+                <p id="result-subtext" class="text-sm text-slate-300 mt-1.5 max-w-xl"></p>
+              </div>
+              <div class="flex items-center gap-4 bg-abyss/80 border border-slate-700 p-4 rounded-2xl shrink-0">
+                <div class="text-center pr-4 border-r border-slate-800">
+                  <span class="text-xs text-slate-400 block">Score</span>
+                  <span id="result-percentage" class="text-3xl font-extrabold font-mono"></span>
+                </div>
+                <div class="space-y-1 text-xs font-mono text-slate-300">
+                  <div>Correct: <strong id="result-fraction" class="text-white"></strong></div>
+                  <div>Time: <strong id="result-time" class="text-white"></strong></div>
+                  <div>Best: <strong id="result-best" class="text-cyan-300"></strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-6 pt-5 border-t border-slate-700/50 flex flex-wrap gap-3">
+              <button onclick="retakeCurrentExam()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-abyss font-bold text-sm transition">
+                Retake Exam (Shuffled)
+              </button>
+              <button onclick="switchChapterTab('study')" class="px-5 py-2.5 rounded-xl bg-abyss hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition">
+                Review Study Module
+              </button>
+              <button onclick="openNextChapter()" id="btn-next-chapter" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-sm transition">
+                Next Chapter &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h4 class="text-lg font-bold text-white px-1">Detailed Question Review</h4>
+            <div id="results-breakdown-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // COURSE CURRICULUM DATA (ALL 6 SSI OPEN WATER DIVER CHAPTERS)
+    // =========================================================================
+    const COURSE_DATA = [
+      {
+        id: 1,
+        shortTitle: "Water & Pressure Physics",
+        title: "Chapter 1: Water & Pressure Physics",
+        subtitle: "Ambient pressure, Boyle's Law, buoyancy, equalization, light, sound & thermal loss.",
+        lab: "physics",
+        theory: [
+          {
+            tag: "SECTION 1.1",
+            meta: "P₁V₁ = P₂V₂",
+            heading: "Ambient Pressure & Boyle’s Law",
+            body: "At sea level, atmospheric pressure is <strong>1 bar (1 ATA)</strong>. Seawater adds <strong>+1 bar every 10 meters (33 ft)</strong>. Use <code class='font-mono text-cyan-300 bg-abyss px-1.5 py-0.5 rounded'>P = (Depth / 10) + 1</code>.",
+            bullets: [
+              "<strong>Boyle’s Law:</strong> Gas volume is inversely proportional to pressure; density increases proportionally. At 10m (2 bar), air compresses to <strong>1/2 volume</strong>.",
+              "<strong>Air Consumption:</strong> At 20m (3 bar), you breathe air <strong>3x faster</strong> than at the surface.",
+              "<strong>Greatest Change:</strong> Largest relative volume change happens between <strong>0m and 10m</strong> (pressure doubles)."
+            ],
+            callout: { type: "danger", title: "The #1 Golden Rule of Scuba", text: "Breathe continuously and NEVER hold your breath. Expanding air on ascent can rupture lung alveoli (pulmonary barotrauma) even over 1.5–2 meters." }
+          },
+          {
+            tag: "SECTION 1.2",
+            meta: "Barotrauma Prevention",
+            heading: "Air Spaces & Equalization",
+            body: "External pressure compresses flexible air cavities on descent: <strong>Middle Ears</strong>, <strong>Sinuses</strong>, and your <strong>Dive Mask</strong> (exhale gently through your nose).",
+            bullets: [
+              "<strong>Descent Squeeze:</strong> Stop descending, rise slightly, and equalize gently. Equalize early and often (every 1–2m).",
+              "<strong>Ascent Reverse Block:</strong> Expanding trapped air causes pain. Stop ascending, descend a meter, and let it vent.",
+              "<strong>Never use:</strong> Earplugs or swim goggles (they trap un-equalizable air spaces)."
+            ],
+            callout: { type: "info", title: "Equalization Anchor", text: "Never force a hard Valsalva maneuver or dive while congested." }
+          },
+          {
+            tag: "SECTION 1.3",
+            meta: "Archimedes’ Principle",
+            heading: "Buoyancy Control",
+            body: "An immersed object is buoyed up by a force equal to the weight of the fluid it displaces. Goal: <strong>Neutral Buoyancy</strong> (hovering motionless).",
+            bullets: [
+              "<strong>Saltwater vs. Freshwater:</strong> Saltwater is denser, creating more upward lift—you need <strong>more lead weight</strong> (~2–3 kg extra) in the ocean.",
+              "<strong>Wetsuit Compression:</strong> Neoprene bubbles compress with depth, making you more negatively buoyant as you descend.",
+              "<strong>Fine-Tuning:</strong> Use your BCD for major shifts; use your <strong>lungs</strong> for subtle hovering adjustments."
+            ],
+            callout: { type: "success", title: "Three States of Buoyancy", text: "Positive (floats upward) • Neutral (hovers in place) • Negative (sinks downward)." }
+          },
+          {
+            tag: "SECTION 1.4",
+            meta: "Sensory & Heat",
+            heading: "Light, Sound & Thermal Physics",
+            body: "Because water is ~800x denser than air, light bends, colors vanish, sound accelerates, and body heat escapes quickly.",
+            bullets: [
+              "<strong>Refraction:</strong> Objects appear <strong>33% larger</strong> and <strong>25% closer</strong> underwater.",
+              "<strong>Color Absorption:</strong> <strong>Red</strong> fades first (~5m), then orange (~10m) and yellow (~20m).",
+              "<strong>Sound & Heat:</strong> Sound travels <strong>~4x faster</strong> (cannot pinpoint direction); water conducts heat <strong>~20x faster</strong> than air."
+            ],
+            callout: { type: "warn", title: "Thermal Protection", text: "Even in 24–27°C tropical water, you lose heat 20x faster than in air—always wear appropriate exposure protection." }
+          }
+        ],
+        questions: [
+          { topic: "Absolute Pressure", prompt: "What is the absolute pressure acting on a diver at 30 meters (100 ft) in seawater?", options: ["3.0 bar", "4.0 bar", "30.0 bar", "2.5 bar"], correctIndex: 1, explanation: "Seawater adds 1 bar per 10m (3 bar gauge) plus 1 bar atmospheric pressure = 4.0 bar absolute." },
+          { topic: "Boyle's Law", prompt: "A sealed balloon with 4 liters of air at the surface (1 bar) is taken to 30m (4 bar). What is its new volume?", options: ["16 liters", "2 liters", "1 liter", "0.5 liters"], correctIndex: 2, explanation: "At 4 bar, volume compresses to 1/4 of surface volume: 4 L ÷ 4 = 1 L." },
+          { topic: "Golden Rule", prompt: "Why is holding your breath while ascending the most dangerous mistake in scuba diving?", options: ["It causes instant nitrogen narcosis.", "Expanding air can rupture lung alveoli (pulmonary barotrauma).", "It freezes the first-stage regulator.", "It forces water into the tank."], correctIndex: 1, explanation: "Air breathed at ambient pressure expands as you ascend. Holding your breath traps expanding gas and damages the lungs." },
+          { topic: "Air Consumption", prompt: "At 20 meters (3 bar), how fast do you consume air compared to the surface?", options: ["Same rate", "2x faster", "3x faster", "Half as fast"], correctIndex: 2, explanation: "At 3 bar, air density triples, so each breath uses three times as many air molecules as at the surface." },
+          { topic: "Equalization", prompt: "If you feel ear discomfort during descent, what should you do immediately?", options: ["Descend faster past the pressure.", "Stop, ascend slightly, and equalize gently.", "Blow forcefully for 10 seconds.", "Remove your mask."], correctIndex: 1, explanation: "Never push through ear pain. Ascend slightly to relieve pressure and equalize gently." },
+          { topic: "Reverse Block", prompt: "If you feel trapped sinus/ear pain while ascending (reverse block), what is the correct action?", options: ["Ascend faster to surface.", "Stop ascending, descend a meter or two, and let air vent.", "Pinch nose and blow hard.", "Exhale all air from lungs."], correctIndex: 1, explanation: "Descending slightly re-compresses the trapped expanding air and gives it time to vent." },
+          { topic: "Buoyancy", prompt: "Moving from a freshwater lake to saltwater with identical gear, how do you adjust your lead weight?", options: ["Remove weight.", "Add weight because denser saltwater adds upward lift.", "Keep weight identical.", "Double your weight."], correctIndex: 1, explanation: "Denser saltwater displaces heavier fluid, increasing buoyant force—requiring more lead weight." },
+          { topic: "Light & Color", prompt: "Which color of natural sunlight is absorbed first as you descend?", options: ["Blue", "Green", "Yellow", "Red"], correctIndex: 3, explanation: "Longer wavelengths filter out first: red disappears around 5m, followed by orange and yellow." },
+          { topic: "Sound & Heat", prompt: "How do sound and heat behave underwater compared to air?", options: ["Sound is slower; heat loss is slower.", "Sound is ~4x faster (no direction); heat loss is ~20x faster.", "Sound stops in saltwater.", "Heat loss is identical."], correctIndex: 1, explanation: "Sound hits both ears almost simultaneously (~4x faster), eliminating directional cues; water conducts heat ~20x faster." }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "Physiology & Decompression",
+        title: "Chapter 2: Diving Physiology & Decompression",
+        subtitle: "Breathing mechanics, CO₂ buildup, Henry's Law, DCS, safety stops, narcosis & first aid.",
+        lab: "physiology",
+        theory: [
+          {
+            tag: "SECTION 2.1",
+            meta: "Respiratory Drive",
+            heading: "Breathing Mechanics & CO₂",
+            body: "Your urge to breathe is triggered by rising <strong>Carbon Dioxide (CO₂)</strong> in your blood—not low oxygen.",
+            bullets: [
+              "<strong>Slow, Deep Breathing:</strong> Flushes CO₂ out of lungs and regulator dead air space.",
+              "<strong>Never Skip-Breathe:</strong> Pausing between breaths causes CO₂ buildup, headaches, and panic.",
+              "<strong>Overexertion:</strong> Stop moving, hold a stationary object, and breathe slowly and deeply."
+            ],
+            callout: { type: "warn", title: "CO₂ Headache", text: "A dull post-dive headache is most commonly caused by CO₂ retention from shallow breathing or overexertion." }
+          },
+          {
+            tag: "SECTION 2.2",
+            meta: "Henry’s Law",
+            heading: "Nitrogen Absorption & DCS",
+            body: "<strong>Henry’s Law:</strong> More gas dissolves into a liquid as pressure increases. Under depth, nitrogen dissolves into your tissues (on-gassing).",
+            bullets: [
+              "<strong>Off-Gassing:</strong> Slow ascents let excess nitrogen travel to the lungs and be exhaled.",
+              "<strong>DCS ('The Bends'):</strong> Rapid ascent or exceeding NDLs allows nitrogen bubbles to form in joints, blood, or nerves."
+            ],
+            callout: { type: "info", title: "Recreational Limit", text: "Always stay within No-Decompression Limits (NDLs) so you can ascend directly to the surface anytime." }
+          },
+          {
+            tag: "SECTION 2.3",
+            meta: "Ascent Protocol",
+            heading: "Ascent Rate, Safety Stops & Flying",
+            body: "Three non-negotiable habits prevent Decompression Sickness on every dive:",
+            bullets: [
+              "<strong>Max Ascent Rate:</strong> Never faster than <strong>9–10 meters (30 ft) per minute</strong>.",
+              "<strong>Safety Stop:</strong> Pause <strong>3 to 5 minutes at 5 meters (15 ft)</strong> after dives deeper than 10m.",
+              "<strong>Flying After Diving:</strong> Wait <strong>12+ hours</strong> (single dive) or <strong>18–24 hours</strong> (repetitive/multi-day diving)."
+            ],
+            callout: { type: "success", title: "Residual Nitrogen", text: "Leftover nitrogen stays in your body for up to 24 hours, shortening allowable NDLs on repetitive dives." }
+          },
+          {
+            tag: "SECTION 2.4",
+            meta: "Partial Pressures",
+            heading: "Nitrogen Narcosis & Gas Safety",
+            body: "High partial pressures of gas directly affect the central nervous system.",
+            bullets: [
+              "<strong>Nitrogen Narcosis:</strong> 'Martini effect' starting ~<strong>25–30m</strong>. Fix: <strong>ascend a few meters</strong>; symptoms vanish immediately.",
+              "<strong>CO Poisoning:</strong> Caused by contaminated air fills. Only fill tanks at certified dive shops.",
+              "<strong>DCS First Aid:</strong> Lay diver down, give <strong>100% Oxygen</strong>, and call EMS for hyperbaric chamber transport."
+            ],
+            callout: { type: "danger", title: "Never Recompress Underwater", text: "Never take a suspected DCS diver back underwater—use surface 100% O₂ and medical evacuation." }
+          }
+        ],
+        questions: [
+          { topic: "Respiratory Drive", prompt: "What primarily triggers the human urge to breathe?", options: ["Low nitrogen levels", "Rising CO₂ levels in the bloodstream", "Cold water on face", "High tank pressure"], correctIndex: 1, explanation: "The respiratory center responds primarily to rising carbon dioxide (CO₂)." },
+          { topic: "Skip-Breathing", prompt: "Why should you NEVER skip-breathe to save air?", options: ["It causes instant narcosis.", "It causes CO₂ buildup, headaches, and panic.", "It damages the regulator diaphragm.", "It freezes your tank valve."], correctIndex: 1, explanation: "Skip-breathing traps CO₂, causing headaches, air starvation, and breath-hold risks." },
+          { topic: "Overexertion", prompt: "If you feel out of breath against a current underwater, what should you do?", options: ["Kick harder toward the boat.", "Stop moving and breathe slowly and deeply.", "Switch to buddy's octopus.", "Ascend rapidly."], correctIndex: 1, explanation: "Stopping activity reduces CO₂ production so slow, deep breaths can restore calm." },
+          { topic: "Henry's Law", prompt: "Which law explains why nitrogen dissolves into body tissues under higher pressure?", options: ["Archimedes' Principle", "Boyle's Law", "Henry's Law", "Snell's Law"], correctIndex: 2, explanation: "Henry's Law governs gas solubility in liquids proportional to partial pressure." },
+          { topic: "Ascent Rate", prompt: "What is the maximum recommended recreational ascent rate?", options: ["18 m/min", "9 to 10 m/min", "30 m/min", "1 m/min"], correctIndex: 1, explanation: "Ascending no faster than 9–10 m/min (30 ft/min) lets nitrogen off-gas safely." },
+          { topic: "Safety Stop", prompt: "At what depth and duration is a standard recreational safety stop?", options: ["15m for 1 min", "5m for 3–5 min", "10m for 10 min", "2m for 30 sec"], correctIndex: 1, explanation: "Pausing 3–5 minutes at 5 meters (15 ft) adds a vital decompression buffer." },
+          { topic: "Flying After Diving", prompt: "Why must you wait 12–24 hours after diving before flying?", options: ["Cabin pressure is higher than underwater.", "Lower cabin pressure can trigger DCS from residual nitrogen.", "Airlines ban wet gear.", "It causes mask squeeze."], correctIndex: 1, explanation: "Aircraft cabins simulate ~2,000m altitude (lower than 1 bar), risking bubble formation." },
+          { topic: "Narcosis", prompt: "At 30m your buddy acts slow and mildly intoxicated. What is the cause and fix?", options: ["CO poisoning; rapid ascent.", "Nitrogen narcosis; ascend a few meters.", "DCS; descend deeper.", "Hypothermia; swim faster."], correctIndex: 1, explanation: "Nitrogen narcosis resolves rapidly when you ascend a few meters to lower ppN₂." },
+          { topic: "DCS First Aid", prompt: "What is the most important immediate first aid for suspected DCS?", options: ["In-water recompression.", "Administer 100% emergency oxygen and call EMS.", "Vigorous exercise.", "Caffeine and rest for 6 hours."], correctIndex: 1, explanation: "Surface 100% oxygen accelerates nitrogen washout while awaiting hyperbaric treatment." }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "The Total Diving System",
+        title: "Chapter 3: The Total Diving System",
+        subtitle: "Mask/fins/suits, steel vs aluminum tanks, regulators, BCDs, weights, dive computers & DSMBs.",
+        lab: null,
+        theory: [
+          {
+            tag: "SECTION 3.1",
+            meta: "Snorkeling & Exposure",
+            heading: "Mask, Fins & Exposure Suits",
+            body: "Your personal fit system provides clear vision, efficient propulsion, and thermal protection.",
+            bullets: [
+              "<strong>Mask:</strong> Must enclose the nose for equalization; use tempered glass. Test fit by inhaling gently without the strap.",
+              "<strong>Fins:</strong> Open-heel (with booties for rocky shores/cold water) or full-foot (warm boat dives).",
+              "<strong>Wetsuits vs. Drysuits:</strong> Wetsuits trap a thin water layer warmed by your body; drysuits keep you dry using trapped air/argon."
+            ],
+            callout: { type: "info", title: "Mask Defogging", text: "Clean new lenses with mild toothpaste/scrub to remove factory silicone film before diving." }
+          },
+          {
+            tag: "SECTION 3.2",
+            meta: "Gas Supply",
+            heading: "Cylinders (Steel vs. Aluminum)",
+            body: "Scuba tanks typically hold <strong>200–232 bar</strong> (up to 300 bar on select steel cylinders).",
+            bullets: [
+              "<strong>Steel:</strong> Denser, usually <strong>negatively buoyant</strong> even when empty (requires less lead weight).",
+              "<strong>Aluminum:</strong> Thicker walls; often becomes <strong>positively buoyant</strong> when empty (near 50 bar).",
+              "<strong>Inspections:</strong> Regular <strong>visual inspection</strong> (typically annual) and <strong>hydrostatic pressure test</strong> (every 2–5 years by local law)."
+            ],
+            callout: { type: "warn", title: "Cylinder Handling", text: "Always lay tanks flat or secure them upright—a falling valve can shear off and turn the cylinder into a projectile." }
+          },
+          {
+            tag: "SECTION 3.3",
+            meta: "Delivery System",
+            heading: "Regulators, Octopus & SPG",
+            body: "Reduces high tank pressure down to exact ambient breathing pressure in two stages.",
+            bullets: [
+              "<strong>First Stage:</strong> Attaches to tank valve (DIN or Yoke/INT); lowers tank pressure to ~9–10 bar above ambient.",
+              "<strong>Second Stage:</strong> Mouthpiece demand valve; delivers air at ambient pressure when you inhale.",
+              "<strong>Octopus (Alternate Air):</strong> Bright yellow backup second stage clipped within your <strong>triangle of reach</strong> (chest/neck area).",
+              "<strong>SPG (Submersible Pressure Gauge):</strong> Continuously monitors remaining tank pressure."
+            ],
+            callout: { type: "success", title: "Post-Dive Rinse", text: "Always keep the dust cap tightly sealed when rinsing the first stage in fresh water." }
+          },
+          {
+            tag: "SECTION 3.4",
+            meta: "Control & Info",
+            heading: "BCD, Weights, Computers & DSMB",
+            body: "Tools to control position, track decompression, navigate, and signal surface boats.",
+            bullets: [
+              "<strong>BCD & Weight System:</strong> Inflate/deflate to adjust buoyancy. Weight belt/integrated pockets MUST have a <strong>quick-release</strong> for emergencies.",
+              "<strong>Dive Computer:</strong> Tracks depth, time, ascent rate, safety stops, and real-time <strong>No-Decompression Limits (NDLs)</strong>.",
+              "<strong>Compass & DSMB:</strong> Underwater navigation + Delayed Surface Marker Buoy to warn boats of ascending divers."
+            ],
+            callout: { type: "info", title: "Backup Always", text: "Your dive computer is personal—never share one computer between two divers." }
+          }
+        ],
+        questions: [
+          { topic: "Masks", prompt: "Why must a scuba diving mask enclose your nose?", options: ["To keep hair out of your eyes.", "So you can exhale through your nose to equalize mask pressure.", "To prevent water from tasting salty.", "To magnify objects further."], correctIndex: 1, explanation: "Exhaling gently through the nose prevents painful mask squeeze as pressure increases." },
+          { topic: "Cylinders", prompt: "How do aluminum cylinders typically differ from steel cylinders near the end of a dive?", options: ["Aluminum becomes positively buoyant when nearly empty.", "Steel floats to the surface when empty.", "Aluminum holds double the pressure.", "Steel requires no inspections."], correctIndex: 0, explanation: "Aluminum tanks have thicker walls and commonly turn slightly positive as air is consumed." },
+          { topic: "Regulators", prompt: "What is the role of the regulator's FIRST stage?", options: ["Turns the tank on/off.", "Reduces high tank pressure to an intermediate pressure above ambient.", "Purges water from the mask.", "Measures depth."], correctIndex: 1, explanation: "The first stage drops 200+ bar tank pressure to ~9–10 bar above ambient pressure." },
+          { topic: "Octopus", prompt: "Where should your alternate air source (octopus) be secured?", options: ["Tucked inside a zippered pocket.", "Dragging behind you near the fins.", "Secured visibly in the chest/shoulder triangle for quick access.", "Attached to the bottom of your tank."], correctIndex: 2, explanation: "Easy, predictable placement lets an out-of-air buddy locate and breathe from it immediately." },
+          { topic: "Weights", prompt: "What safety feature is mandatory on a diver's weight belt or integrated weight pockets?", options: ["Locking zipper.", "Quick-release mechanism for immediate ditching.", "Double steel padlocks.", "Velcro inside the wetsuit."], correctIndex: 1, explanation: "Being able to ditch weights rapidly ensures instant positive buoyancy in a surface emergency." },
+          { topic: "Dive Computer", prompt: "What critical information does a dive computer provide in real time?", options: ["Remaining barometric air in buddy's tank.", "Depth, bottom time, ascent rate, and remaining NDL.", "Tide height in neighboring countries.", "Exact distance to shore."], correctIndex: 1, explanation: "Computers continuously calculate nitrogen loading to display safe NDL limits and ascent speed." },
+          { topic: "Care & Maintenance", prompt: "Before rinsing your regulator first stage in fresh water, what must you ensure?", options: ["The dust cap is securely closed and sealed.", "The purge button is held down underwater.", "The tank valve is open.", "The hoses are removed."], correctIndex: 0, explanation: "If water enters the first stage inlet, internal corrosion and failure can occur." },
+          { topic: "DSMB", prompt: "What is the primary purpose of a Delayed Surface Marker Buoy (DSMB)?", options: ["To lift heavy wrecks.", "To signal boats at the surface of your location during ascent/safety stops.", "To store spare air.", "To measure water salinity."], correctIndex: 1, explanation: "Deploying a bright DSMB alerts surface traffic to keep clear of ascending divers." }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "The Ocean Environment",
+        title: "Chapter 4: The Ocean Environment",
+        subtitle: "Waves, tides, currents, rip currents, surf entries, thermoclines, visibility & marine life.",
+        lab: null,
+        theory: [
+          {
+            tag: "SECTION 4.1",
+            meta: "Water Movement",
+            heading: "Waves, Tides & Currents",
+            body: "Ocean motion is driven by wind (waves/swells), gravity (tides), and temperature/wind patterns (currents).",
+            bullets: [
+              "<strong>Waves:</strong> Form when wind blows across water; they break in shallow water as the bottom slows the wave base.",
+              "<strong>Tides:</strong> Periodic rise and fall caused by the gravitational pull of the <strong>Moon and Sun</strong>. Slack tide (turn of tide) gives calmest currents.",
+              "<strong>Diving in Current:</strong> Always <strong>begin your dive swimming INTO the current</strong> so the return trip is effortless."
+            ],
+            callout: { type: "success", title: "Rule of Current", text: "Fight current at the start when you're fresh and tanks are full; drift back easily at the end." }
+          },
+          {
+            tag: "SECTION 4.2",
+            meta: "Surface Safety",
+            heading: "Rip Currents & Surf Entries",
+            body: "Rip currents are narrow, fast-moving channels of water flowing back out to sea through gaps in sandbars or reefs.",
+            bullets: [
+              "<strong>Escaping a Rip Current:</strong> Never swim straight back toward shore. <strong>Swim parallel to the shoreline</strong> until clear, then angle in.",
+              "<strong>Surf Entries:</strong> Walk sideways, keep your mask on and regulator in your mouth, time the lull between wave sets, and move swiftly past the break zone."
+            ],
+            callout: { type: "warn", title: "Spot a Rip", text: "Look for churning discolored water, foam lines moving seaward, or a calm gap between breaking waves." }
+          },
+          {
+            tag: "SECTION 4.3",
+            meta: "Underwater Conditions",
+            heading: "Thermoclines, Visibility & Bottom",
+            body: "Environmental shifts alter comfort, buoyancy, and navigation.",
+            bullets: [
+              "<strong>Thermocline:</strong> A distinct boundary layer where water temperature drops sharply—often appearing shimmery/blurry.",
+              "<strong>Protecting Visibility:</strong> Maintain horizontal trim and use controlled fin kicks (frog kick) to avoid stirring up silt/sand.",
+              "<strong>Bottom Composition:</strong> Sand, mud/silt, rock, and fragile coral/seagrass—never stand on living reef."
+            ],
+            callout: { type: "info", title: "Limited Visibility", text: "Stay close to your buddy, slow down, use a compass, and carry a dive light." }
+          },
+          {
+            tag: "SECTION 4.4",
+            meta: "Marine Awareness",
+            heading: "Marine Life & Passive Injuries",
+            body: "Almost all aquatic life injuries are <strong>defensive/passive</strong>—caused by accidentally touching, stepping on, or harassing creatures.",
+            bullets: [
+              "<strong>Avoid Contact:</strong> Keep hands tucked in and buoyancy neutral; observe without touching or chasing.",
+              "<strong>Common Hazards:</strong> Sea urchins, jellyfish, fire coral, scorpionfish/weever fish (venomous spines). Treat most stings carefully without scraping blindly.",
+              "<strong>Conservation:</strong> Take only photos, leave only bubbles, and support cleanups (ghost-nets/debris)."
+            ],
+            callout: { type: "success", title: "Hands-Off Diving", text: "Good buoyancy is your #1 conservation tool and your #1 defense against accidental stings." }
+          }
+        ],
+        questions: [
+          { topic: "Currents", prompt: "When planning a shore or boat dive with noticeable current, which direction should you swim first?", options: ["With the current first.", "Into the current first so you can drift back effortlessly.", "Always perpendicular to the reef.", "Straight down without checking."], correctIndex: 1, explanation: "Swimming into the current while fresh makes the return trip easy when air is lower." },
+          { topic: "Rip Currents", prompt: "If caught in a rip current pulling you seaward, how should you escape?", options: ["Swim straight toward the beach as hard as possible.", "Swim parallel to the shoreline until clear of the current.", "Dive to the bottom and hold rocks.", "Remove your fins immediately."], correctIndex: 1, explanation: "Rip currents are usually narrow; swimming parallel escapes them quickly without exhaustion." },
+          { topic: "Tides", prompt: "When are tidal currents typically weakest and easiest to dive?", options: ["During peak incoming tide.", "During slack tide (the turn between high and low tide).", "At midnight.", "During spring storms."], correctIndex: 1, explanation: "Water pauses briefly between rising and falling tides, offering minimal current." },
+          { topic: "Thermocline", prompt: "What is a thermocline?", options: ["A deep underwater canyon.", "A sharp boundary layer separating warmer water above from colder water below.", "A type of diving computer alarm.", "A coral bleaching disease."], correctIndex: 1, explanation: "Thermoclines occur when water layers of different temperatures meet with minimal mixing." },
+          { topic: "Visibility", prompt: "What is the best way to avoid ruining visibility over a silty or sandy bottom?", options: ["Kick hard downward toward the sand.", "Maintain neutral buoyancy, horizontal trim, and gentle fin kicks.", "Drag your console and octopus.", "Walk along the seabed."], correctIndex: 1, explanation: "Proper trim keeps fin wash above the bottom, preserving clear visibility for everyone." },
+          { topic: "Marine Injuries", prompt: "Why do most marine life injuries happen to divers?", options: ["Marine animals actively hunt scuba divers.", "Accidental contact or defensive reactions from being touched, stepped on, or cornered.", "Bright blue wetsuits.", "Loud dive computers."], correctIndex: 1, explanation: "Nearly all aquatic injuries are passive/defensive—good buoyancy prevents them." },
+          { topic: "Surf Entry", prompt: "During a surf shore entry, what should be in place before entering breaking waves?", options: ["Mask on forehead, snorkel in mouth.", "Mask on face, regulator in mouth, BCD slightly inflated.", "Fins held in your mouth.", "Tank valve closed."], correctIndex: 1, explanation: "Keeping mask on and regulator in protects your vision and airway if a wave hits." },
+          { topic: "Conservation", prompt: "What is a 'ghost-net'?", options: ["A transparent underwater camera filter.", "An abandoned/lost fishing net that continues trapping marine life.", "A buoy used for night dives.", "A type of dive computer screen."], correctIndex: 1, explanation: "Lost synthetic nets keep fishing for decades, harming reefs, fish, turtles, and mammals." }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: "Dive Planning & Buddy Protocols",
+        title: "Chapter 5: Dive Planning & Buddy Protocols",
+        subtitle: "Pre-dive safety checks, essential hand signals, buddy contact, NDL planning & 50-bar reserve.",
+        lab: null,
+        theory: [
+          {
+            tag: "SECTION 5.1",
+            meta: "Before Entering",
+            heading: "Pre-Dive Safety Check",
+            body: "Never jump in without verifying both your gear and your buddy's gear immediately prior to entry:",
+            bullets: [
+              "<strong>Air / Gas:</strong> Tank valve turned <strong>ALL the way open</strong>, confirm SPG pressure, test breathing from primary and octopus.",
+              "<strong>Buoyancy & BCD:</strong> Test power inflator, dump valves, and confirm smooth airflow.",
+              "<strong>Weights & Releases:</strong> Confirm weight system is secure, quick-release is clear, and all clips/buckles are fastened.",
+              "<strong>Computer & Plan:</strong> Dive computer turned ON, max depth/time/air turnaround agreed."
+            ],
+            callout: { type: "danger", title: "Always Check Air Open", text: "A half-open or closed valve can still read full pressure at the surface until you take your first deep breath." }
+          },
+          {
+            tag: "SECTION 5.2",
+            meta: "Communication",
+            heading: "Essential Underwater Hand Signals",
+            body: "Standardize signals with your buddy before descending. Always confirm a signal back.",
+            bullets: [
+              "<strong>OK:</strong> Thumb + index finger circle (<em>question AND answer</em>). Never use thumbs-up for OK!",
+              "<strong>Up / End Dive:</strong> Thumbs UP. <strong>Down:</strong> Thumbs DOWN.",
+              "<strong>Something's Wrong:</strong> Flat hand tilted side-to-side, then point to the issue (ears, mask, air).",
+              "<strong>Out of Air:</strong> Flat hand slicing across throat + point to mouthpiece."
+            ],
+            callout: { type: "warn", title: "Thumbs-Up Rule", text: "In scuba, Thumbs-Up ALWAYS means 'Go Up / Ascend'—never 'good job'!" }
+          },
+          {
+            tag: "SECTION 5.3",
+            meta: "Air Management",
+            heading: "Air Reserves & Turn Pressure",
+            body: "Plan your dive using simple, conservative gas limits so you never run dry.",
+            bullets: [
+              "<strong>Turn Pressure:</strong> Typically turn the dive (head back) at <strong>half tank (~100–110 bar)</strong> or when agreed.",
+              "<strong>Surface Reserve:</strong> Plan to reach the safety stop / surface with at least <strong>50 bar (700 psi)</strong> remaining.",
+              "<strong>Check SPG Often:</strong> Monitor your pressure every few minutes and communicate remaining bar with your buddy."
+            ],
+            callout: { type: "success", title: "Rule of Thumb", text: "Whichever buddy reaches turnaround pressure FIRST signals the team to head back." }
+          },
+          {
+            tag: "SECTION 5.4",
+            meta: "Teamwork",
+            heading: "Buddy Contact & Lost Buddy Protocol",
+            body: "The buddy system provides immediate redundant air, gear help, and rescue support.",
+            bullets: [
+              "<strong>Stay Close:</strong> Maintain easy visual distance (2–3 seconds to reach each other).",
+              "<strong>Lost Buddy Rule:</strong> Search carefully for <strong>NO MORE than 1 minute</strong> (scanning 360° and checking for bubbles). If not found, <strong>ascend safely to the surface</strong> and reunite there."
+            ],
+            callout: { type: "info", title: "Repetitive Dives", text: "Plan the deepest dive FIRST of the day, followed by shallower repetitive dives." }
+          }
+        ],
+        questions: [
+          { topic: "Hand Signals", prompt: "What does a 'Thumbs Up' hand signal mean underwater?", options: ["Everything is OK / good job.", "Ascend / go up toward the surface.", "I am cold.", "Swim faster."], correctIndex: 1, explanation: "Thumbs-up strictly means ascend/end the dive. Use the OK circle (thumb & forefinger) to signal OK." },
+          { topic: "Lost Buddy", prompt: "If you get separated from your buddy underwater, how long should you search before ascending?", options: ["Search until you reach 10 bar.", "Search for no more than 1 minute, then ascend safely to the surface.", "Stay on the bottom for 15 minutes.", "Swim in straight lines for 10 minutes."], correctIndex: 1, explanation: "The 1-minute lost buddy rule keeps both divers safe and reunites them quickly at the surface." },
+          { topic: "Air Reserve", prompt: "What minimum air pressure should you plan to still have in your cylinder when you surface?", options: ["0 bar", "10 bar", "50 bar (700 psi)", "150 bar"], correctIndex: 2, explanation: "A 50-bar surface reserve covers unexpected currents, safety stops, or emergency air sharing." },
+          { topic: "Pre-Dive Check", prompt: "Before entering the water, how should your tank valve be positioned?", options: ["Closed until at 5 meters.", "Half-open to save air.", "Turned all the way open.", "Adjusted by your buddy underwater."], correctIndex: 2, explanation: "A fully open valve ensures unrestricted airflow even at depth under high demand." },
+          { topic: "Repetitive Dives", prompt: "When planning two dives in one day, which profile is safest?", options: ["Shallow dive first, deep dive second.", "Deepest dive first, shallower dive second.", "Two identical 30m dives with 10 min break.", "Skip the surface interval."], correctIndex: 1, explanation: "Diving deepest first limits nitrogen buildup and optimizes off-gassing on the shallower second dive." },
+          { topic: "Out-of-Air Signal", prompt: "Which hand signal communicates 'I am out of air'?", options: ["Thumbs down.", "Flat hand slicing across the throat.", "Waving both arms.", "Pointing at fins."], correctIndex: 1, explanation: "The throat-slice signal is the universal urgent sign for out-of-air." },
+          { topic: "Turn Pressure", prompt: "If your buddy reaches agreed turnaround pressure (e.g. 100 bar) before you do, what should the team do?", options: ["Send your buddy back alone.", "Turn the dive together as a buddy team.", "Continue diving until you hit 100 bar too.", "Give your buddy your mask."], correctIndex: 1, explanation: "Buddy teams always dive together using the more conservative diver's gas limit." },
+          { topic: "Buddy Check", prompt: "Why do you inhale through your regulator while watching the SPG during the pre-dive check?", options: ["To verify the valve is open and the needle doesn't drop drastically.", "To check water temperature.", "To test mask fog.", "To calibrate your compass."], correctIndex: 0, explanation: "A dropping needle on inhalation proves the tank valve is shut or only barely cracked open." }
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: "Problem Management & Emergencies",
+        title: "Chapter 6: Problem Management & Emergencies",
+        subtitle: "Leg cramps, mask/regulator recovery, out-of-air air sharing vs CESA, surface rescue & first aid.",
+        lab: null,
+        theory: [
+          {
+            tag: "SECTION 6.1",
+            meta: "Self-Help Skills",
+            heading: "Cramps, Mask & Regulator Recovery",
+            body: "Almost every underwater problem starts small. Keep calm: <strong>STOP • BREATHE • THINK • ACT</strong>.",
+            bullets: [
+              "<strong>Leg Cramp:</strong> Stop kicking, straighten the leg, grab your fin tip, and pull it gently toward you to stretch the muscle. Massage if needed.",
+              "<strong>Regulator Recovery:</strong> Lean slightly right, sweep right arm back/up along your tank to catch the hose, return to mouth, <strong>exhale or purge</strong> before inhaling.",
+              "<strong>Mask Clearing:</strong> Press top of mask frame against forehead, tilt head slightly up, and <strong>exhale steadily through your nose</strong>."
+            ],
+            callout: { type: "success", title: "Calm Wins", text: "Slowing down for 3 seconds prevents minor gear issues from turning into panic." }
+          },
+          {
+            tag: "SECTION 6.2",
+            meta: "Out-of-Air Hierarchy",
+            heading: "Air Sharing vs. CESA",
+            body: "If you run out of air underwater, your response depends on distance to your buddy and depth:",
+            bullets: [
+              "<strong>1. Alternate Air Source (Best):</strong> Signal 'Out of Air', take your buddy's octopus (or primary if offered), hold firmly onto their forearm/shoulder, establish control, and ascend slowly together.",
+              "<strong>2. Controlled Emergency Swimming Ascent (CESA):</strong> Only if buddy is out of reach and depth is reasonable. Keep regulator in mouth, look up, swim steadily upward making a continuous <strong>'Aaaaaah' sound</strong> (never hold breath!)."
+            ],
+            callout: { type: "danger", title: "Continuous Sound on CESA", text: "Making a steady 'Aaaah' guarantees your airway stays open so expanding lung air escapes safely." }
+          },
+          {
+            tag: "SECTION 6.3",
+            meta: "Surface Emergencies",
+            heading: "Tired / Panicked Diver & Buoyancy",
+            body: "Establish <strong>positive buoyancy first</strong> at the surface.",
+            bullets: [
+              "<strong>Self-Surface Distress:</strong> Drop weights (or inflate BCD), lie back, signal for help, and breathe calmly.",
+              "<strong>Panicked Diver:</strong> Maintain safe distance, talk calmly, establish positive buoyancy (inflate their BCD or ditch their weights), and avoid being grabbed/pushed underwater.",
+              "<strong>Unresponsive Diver:</strong> Bring to surface, secure positive buoyancy, open airway, begin rescue breathing if trained, call EMS immediately."
+            ],
+            callout: { type: "warn", title: "Do Not Discard Scuba Gear Prematurely", text: "Weights go first for instant buoyancy; keep your mask and fins if you need to swim/signal." }
+          },
+          {
+            tag: "SECTION 6.4",
+            meta: "Emergency Response",
+            heading: "First Aid & Emergency Oxygen",
+            body: "For any serious dive injury (suspected DCS, lung overexpansion, near-drowning):",
+            bullets: [
+              "<strong>1. Check ABCs:</strong> Airway, Breathing, Circulation.",
+              "<strong>2. Administer 100% O₂:</strong> Highest priority for any pressure-related injury.",
+              "<strong>3. Call EMS / DAN:</strong> Activate emergency services immediately and keep the diver warm, shaded, and monitored."
+            ],
+            callout: { type: "info", title: "Stop & Reflect", text: "Any diver who loses consciousness underwater or surfaces rapidly must be evaluated medically—even if they feel fine afterward." }
+          }
+        ],
+        questions: [
+          { topic: "Mindset", prompt: "What is the recommended mental sequence when facing an unexpected underwater problem?", options: ["Kick fast, drop tank, surface.", "Stop, Breathe, Think, Act.", "Remove mask, wave arms, exhale.", "Swim down deeper."], correctIndex: 1, explanation: "Stopping briefly to breathe deeply lets you think clearly and solve the issue calmly." },
+          { topic: "Leg Cramp", prompt: "How do you relieve a calf muscle cramp underwater?", options: ["Kick harder to warm it up.", "Stop, grab your fin tip, and gently pull it toward you to stretch the muscle.", "Inflate your BCD fully.", "Remove your wetsuit."], correctIndex: 1, explanation: "Straightening the leg and pulling the fin tip stretches the cramped calf muscle gently." },
+          { topic: "Out-of-Air", prompt: "If you run out of air and your buddy is right next to you, what is the FIRST best option?", options: ["Immediate CESA alone.", "Signal out-of-air and share air using your buddy's alternate air source.", "Take off your tank and leave it.", "Hold your breath and swim down."], correctIndex: 1, explanation: "Sharing air from an available buddy is far safer than an emergency breath-less ascent." },
+          { topic: "CESA", prompt: "During a Controlled Emergency Swimming Ascent (CESA), why must you make a continuous 'Aaaaaah' sound?", options: ["To attract rescue boats.", "To keep your airway open so expanding lung air escapes continuously.", "To scare away sharks.", "To equalize your ears."], correctIndex: 1, explanation: "Keeping the glottis open prevents lung overexpansion injuries as ambient pressure drops." },
+          { topic: "Regulator Recovery", prompt: "After sweeping your right arm back to recover a dropped regulator, what must you do before inhaling?", options: ["Exhale sharply or press the purge button to clear water.", "Remove your mask.", "Hold your breath for 5 seconds.", "Drop your weights."], correctIndex: 0, explanation: "Purging clears trapped seawater from the mouthpiece before taking your next breath." },
+          { topic: "Surface Distress", prompt: "What is the FIRST priority when you or another diver reaches the surface tired or distressed?", options: ["Remove fins immediately.", "Establish positive buoyancy (inflate BCD and/or ditch weights).", "Drink seawater.", "Close your tank valve."], correctIndex: 1, explanation: "Positive buoyancy lets the diver float effortlessly and recover breathing without sinking." },
+          { topic: "Panicked Diver", prompt: "When approaching a panicked diver on the surface, what is a key safety rule?", options: ["Swim straight into their arms.", "Keep a cautious distance, establish their positive buoyancy, and stay calm.", "Pull them underwater to calm them.", "Ignore them completely."], correctIndex: 1, explanation: "Panicked divers instinctively climb onto rescuers; securing buoyancy safely protects both divers." },
+          { topic: "Serious Injury", prompt: "After a rapid uncontrolled ascent, a diver feels dizzy and weak. Even if they recover in 10 minutes, what must happen?", options: ["Start a second dive immediately.", "Give 100% oxygen and obtain professional medical evaluation.", "Tell them to go to sleep.", "Take them back to 5m for a safety stop."], correctIndex: 1, explanation: "Lung overexpansion and DCS symptoms can worsen rapidly; always provide O₂ and medical assessment." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'ssi_owd_study_hub_v1';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { /* ignore storage errors */ }
+      return { chapters: {} }; // { [chapterId]: { bestPct, passed, attempts } }
+    }
+
+    function saveProgress(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) { /* ignore */ }
+    }
+
+    let progressData = loadProgress();
+    let activeChapterId = null;
+    let activeTab = 'study';
+
+    // Exam State
+    let examState = {
+      questions: [],
+      currentIndex: 0,
+      userAnswers: [],
+      flagged: [],
+      submitted: false,
+      secondsElapsed: 0,
+      timerInterval: null
+    };
+
+    // =========================================================================
+    // NAVIGATION & RENDERING
+    // =========================================================================
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      const isClosed = sb.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('sidebar-chapters-list');
+      list.innerHTML = '';
+
+      let passedCount = 0;
+      COURSE_DATA.forEach(ch => {
+        const rec = progressData.chapters[ch.id] || {};
+        if (rec.passed) passedCount++;
+        const isActive = activeChapterId === ch.id;
+
+        const btn = document.createElement('button');
+        btn.onclick = () => openChapter(ch.id, 'study');
+        btn.className = isActive
+          ? 'w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+          : 'w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent';
+
+        const statusIcon = rec.passed
+          ? `<span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold shrink-0">✓</span>`
+          : `<span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-[10px] font-mono shrink-0">${ch.id}</span>`;
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${statusIcon}
+            <span class="truncate">${ch.shortTitle}</span>
+          </div>
+          ${rec.bestPct !== undefined ? `<span class="text-[11px] font-mono ${rec.passed ? 'text-emerald-400' : 'text-amber-300'} shrink-0">${rec.bestPct}%</span>` : ''}
+        `;
+        list.appendChild(btn);
+      });
+
+      document.getElementById('sidebar-progress-text').textContent = `${passedCount} / ${COURSE_DATA.length} Passed`;
+      document.getElementById('sidebar-progress-bar').style.width = `${Math.round((passedCount / COURSE_DATA.length) * 100)}%`;
+
+      // Highlight Dashboard nav button
+      const dashBtn = document.getElementById('nav-dashboard');
+      dashBtn.className = activeChapterId === null
+        ? 'w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+        : 'w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent';
+    }
+
+    function openDashboard() {
+      stopExamTimer();
+      activeChapterId = null;
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      document.getElementById('chapter-view').classList.add('hidden');
+      document.getElementById('mobile-header-title').textContent = 'Course Dashboard';
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      renderSidebar();
+      renderDashboard();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDashboard() {
+      let passedCount = 0;
+      let totalAttempts = 0;
+      let bestScores = [];
+
+      const grid = document.getElementById('dashboard-chapters-grid');
+      grid.innerHTML = '';
+
+      COURSE_DATA.forEach(ch => {
+        const rec = progressData.chapters[ch.id] || {};
+        if (rec.passed) passedCount++;
+        if (rec.attempts) totalAttempts += rec.attempts;
+        if (rec.bestPct !== undefined) bestScores.push(rec.bestPct);
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl bg-deep border p-5 flex flex-col justify-between transition hover:border-cyan-500/40 ${
+          rec.passed ? 'border-emerald-500/35' : 'border-slate-800'
+        }`;
+
+        const badge = rec.passed
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Passed (${rec.bestPct}%)</span>`
+          : rec.bestPct !== undefined
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Best: ${rec.bestPct}%</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400">Not Started</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-mono font-bold text-cyan-400">CHAPTER ${ch.id}</span>
+              ${badge}
+            </div>
+            <h4 class="text-base font-bold text-white">${ch.shortTitle}</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${ch.subtitle}</p>
+            ${ch.lab ? `<div class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 px-2 py-0.5 rounded-md">● Includes Interactive Lab</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 mt-5 pt-4 border-t border-slate-800/80">
+            <button onclick="openChapter(${ch.id}, 'study')" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+              Study Module
+            </button>
+            <button onclick="openChapter(${ch.id}, 'exam')" class="flex-1 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-abyss border border-cyan-500/30 text-cyan-300 text-xs font-bold transition">
+              Exam (${ch.questions.length} Qs)
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('dash-passed-count').textContent = passedCount;
+      document.getElementById('dash-attempts-count').textContent = totalAttempts;
+      document.getElementById('dash-avg-score').textContent = bestScores.length > 0
+        ? `${Math.round(bestScores.reduce((a, b) => a + b, 0) / bestScores.length)}%`
+        : '—';
+    }
+
+    function confirmResetProgress() {
+      document.getElementById('reset-confirm-box').classList.remove('hidden');
+    }
+    function cancelResetProgress() {
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+    }
+    function executeResetProgress() {
+      progressData = { chapters: {} };
+      saveProgress(progressData);
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      renderSidebar();
+      renderDashboard();
+    }
+
+    function openChapter(chapterId, tab = 'study') {
+      stopExamTimer();
+      activeChapterId = chapterId;
+      const ch = COURSE_DATA.find(c => c.id === chapterId);
+      const rec = progressData.chapters[chapterId] || {};
+
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('chapter-view').classList.remove('hidden');
+      document.getElementById('mobile-header-title').textContent = `Ch ${ch.id}: ${ch.shortTitle}`;
+
+      document.getElementById('ch-badge').textContent = `CHAPTER ${ch.id}`;
+      document.getElementById('ch-title').textContent = ch.title;
+      document.getElementById('ch-subtitle').textContent = ch.subtitle;
+
+      const statusPill = document.getElementById('ch-status-pill');
+      if (rec.passed) {
+        statusPill.textContent = `✓ Passed • Best ${rec.bestPct}%`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (rec.bestPct !== undefined) {
+        statusPill.textContent = `Attempted • Best ${rec.bestPct}%`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        statusPill.textContent = 'Not Attempted';
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-400';
+      }
+
+      document.getElementById('ch-exam-cta-desc').textContent =
+        `${ch.questions.length} certification-style questions. Score 80% (${Math.ceil(ch.questions.length * 0.8)}/${ch.questions.length}) or higher to pass.`;
+
+      renderChapterLab(ch.lab);
+      renderChapterTheory(ch.theory);
+      initExam(ch, false);
+
+      renderSidebar();
+      switchChapterTab(tab);
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openNextChapter() {
+      if (activeChapterId && activeChapterId < COURSE_DATA.length) {
+        openChapter(activeChapterId + 1, 'study');
+      } else {
+        openDashboard();
+      }
+    }
+
+    function switchChapterTab(tab) {
+      activeTab = tab;
+      const studyEl = document.getElementById('chapter-study-content');
+      const examEl = document.getElementById('chapter-exam-content');
+      const tStudy = document.getElementById('tab-study');
+      const tExam = document.getElementById('tab-exam');
+
+      if (tab === 'study') {
+        studyEl.classList.remove('hidden');
+        examEl.classList.add('hidden');
+        tStudy.className = 'flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition bg-cyan-500 text-abyss';
+        tExam.className = 'flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
+        stopExamTimer();
+      } else {
+        studyEl.classList.add('hidden');
+        examEl.classList.remove('hidden');
+        tExam.className = 'flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition bg-cyan-500 text-abyss';
+        tStudy.className = 'flex-1 md:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
+        if (!examState.submitted && !examState.timerInterval) {
+          startExamTimer();
+        }
+      }
+    }
+
+    function renderChapterTheory(sections) {
+      const grid = document.getElementById('chapter-theory-grid');
+      grid.innerHTML = '';
+
+      sections.forEach(sec => {
+        const bulletsHtml = sec.bullets.map(b =>
+          `<li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold mt-0.5">•</span><span>${b}</span></li>`
+        ).join('');
+
+        let calloutClass = 'bg-cyan-950/35 border-cyan-500/30 text-cyan-100';
+        let titleColor = 'text-cyan-300';
+        if (sec.callout.type === 'danger') {
+          calloutClass = 'bg-rose-950/40 border-rose-500/40 text-rose-100';
+          titleColor = 'text-rose-300';
+        } else if (sec.callout.type === 'warn') {
+          calloutClass = 'bg-amber-950/35 border-amber-500/35 text-amber-100';
+          titleColor = 'text-amber-300';
+        } else if (sec.callout.type === 'success') {
+          calloutClass = 'bg-emerald-950/35 border-emerald-500/35 text-emerald-100';
+          titleColor = 'text-emerald-300';
+        }
+
+        const article = document.createElement('article');
+        article.className = 'rounded-2xl bg-deep border border-slate-800 p-6 flex flex-col justify-between shadow-lg';
+        article.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold border border-cyan-500/30">${sec.tag}</span>
+              <span class="text-xs font-mono text-slate-400">${sec.meta}</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2.5">${sec.heading}</h3>
+            <p class="text-slate-300 text-sm leading-relaxed mb-4">${sec.body}</p>
+            <ul class="space-y-2 text-sm text-slate-300 mb-5">${bulletsHtml}</ul>
+          </div>
+          <div class="rounded-xl border p-3.5 text-xs sm:text-sm leading-relaxed ${calloutClass}">
+            <strong class="block text-xs uppercase tracking-wider mb-0.5 ${titleColor}">${sec.callout.title}</strong>
+            ${sec.callout.text}
+          </div>
+        `;
+        grid.appendChild(article);
+      });
+    }
+
+    // =========================================================================
+    // INTERACTIVE LABS (CHAPTER 1 PHYSICS + CHAPTER 2 PHYSIOLOGY)
+    // =========================================================================
+    function renderChapterLab(labType) {
+      const slot = document.getElementById('chapter-lab-slot');
+      if (labType === 'physics') {
+        slot.innerHTML = `
+          <div class="rounded-2xl bg-deep border border-cyan-500/30 p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">● Interactive Physics Lab</span>
+                <h3 class="text-lg font-bold text-white mt-0.5">Depth, Boyle’s Law &amp; Light Absorption Visualizer</h3>
+              </div>
+              <span class="text-xs font-mono text-slate-400 bg-abyss px-2.5 py-1 rounded-lg border border-slate-800">Saltwater: +1 bar / 10m</span>
+            </div>
+            <div class="mt-5">
+              <div class="flex flex-wrap items-end justify-between gap-3 mb-2">
+                <div>
+                  <span id="sim-depth-display" class="text-3xl font-extrabold font-mono text-cyan-300">0 m</span>
+                  <span id="sim-feet-display" class="text-sm font-mono text-slate-400 ml-1">(0 ft)</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="setLabDepth(0)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200">0m</button>
+                  <button onclick="setLabDepth(10)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200">10m</button>
+                  <button onclick="setLabDepth(18)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold">18m OWD</button>
+                  <button onclick="setLabDepth(30)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200">30m</button>
+                  <button onclick="setLabDepth(40)" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-200">40m</button>
+                </div>
+              </div>
+              <input id="depth-range" type="range" min="0" max="40" value="0" oninput="updatePhysicsLab(this.value)" class="w-full depth-slider my-2" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-5">
+              <div class="rounded-xl bg-abyss border border-slate-800 p-4">
+                <span class="text-xs text-slate-400">Absolute Pressure</span>
+                <div id="sim-abs-pressure" class="text-2xl font-extrabold font-mono text-white mt-1">1.0 bar</div>
+                <p id="sim-gauge-pressure" class="text-[11px] font-mono text-slate-500 mt-1">Gauge: 0.0 + 1.0 atm</p>
+              </div>
+              <div class="rounded-xl bg-abyss border border-slate-800 p-4 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-slate-400">Air Volume (1/P)</span>
+                  <div id="sim-volume-pct" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">100%</div>
+                </div>
+                <div class="w-11 h-11 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center">
+                  <div id="sim-balloon" class="rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-300 transition-all duration-200" style="width: 34px; height: 34px;"></div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-abyss border border-slate-800 p-4">
+                <span class="text-xs text-slate-400">Air Consumption</span>
+                <div id="sim-air-rate" class="text-2xl font-extrabold font-mono text-amber-400 mt-1">1.0x</div>
+                <p class="text-[11px] text-slate-500 mt-1">vs. surface breathing rate</p>
+              </div>
+              <div class="rounded-xl bg-abyss border border-slate-800 p-4">
+                <span class="text-xs text-slate-400">Color Spectrum</span>
+                <div class="grid grid-cols-5 gap-1 mt-2">
+                  <div id="swatch-red" class="h-6 rounded bg-red-500 text-[9px] font-bold flex items-center justify-center text-white">R</div>
+                  <div id="swatch-orange" class="h-6 rounded bg-orange-500 text-[9px] font-bold flex items-center justify-center text-white">O</div>
+                  <div id="swatch-yellow" class="h-6 rounded bg-yellow-400 text-[9px] font-bold flex items-center justify-center text-slate-900">Y</div>
+                  <div id="swatch-green" class="h-6 rounded bg-emerald-500 text-[9px] font-bold flex items-center justify-center text-white">G</div>
+                  <div id="swatch-blue" class="h-6 rounded bg-blue-500 text-[9px] font-bold flex items-center justify-center text-white">B</div>
+                </div>
+                <p id="sim-color-note" class="text-[11px] text-slate-400 mt-1.5">Full spectrum visible</p>
+              </div>
+            </div>
+          </div>
+        `;
+        updatePhysicsLab(0);
+      } else if (labType === 'physiology') {
+        slot.innerHTML = `
+          <div class="rounded-2xl bg-deep border border-emerald-500/30 p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">● Interactive Physiology Lab</span>
+                <h3 class="text-lg font-bold text-white mt-0.5">Nitrogen Loading, NDL &amp; Narcosis Simulator</h3>
+              </div>
+              <span class="text-xs font-mono text-slate-400 bg-abyss px-2.5 py-1 rounded-lg border border-slate-800">Air: 79% N₂ / 21% O₂</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+              <div class="p-4 rounded-xl bg-abyss border border-slate-800">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-400 font-semibold">Depth</span>
+                  <span id="phys-depth-val" class="font-mono font-bold text-cyan-300">18 m (2.8 bar)</span>
+                </div>
+                <input id="phys-depth-slider" type="range" min="10" max="36" value="18" oninput="updatePhysLab()" class="w-full phys-slider" />
+              </div>
+              <div class="p-4 rounded-xl bg-abyss border border-slate-800">
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-400 font-semibold">Bottom Time</span>
+                  <span id="phys-time-val" class="font-mono font-bold text-emerald-300">35 min</span>
+                </div>
+                <input id="phys-time-slider" type="range" min="5" max="75" step="5" value="35" oninput="updatePhysLab()" class="w-full phys-slider" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-4">
+              <div class="rounded-xl bg-abyss border border-slate-800 p-4">
+                <span class="text-xs text-slate-400">Nitrogen ppN₂</span>
+                <div id="phys-ppn2" class="text-2xl font-extrabold font-mono text-white mt-1">2.21 bar</div>
+              </div>
+              <div class="rounded-xl bg-abyss border border-slate-800 p-4">
+                <span class="text-xs text-slate-400">Approx. NDL</span>
+                <div id="phys-ndl" class="text-2xl font-extrabold font-mono text-cyan-300 mt-1">~55 min</div>
+              </div>
+              <div id="phys-dcs-card" class="rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-4">
+                <span class="text-xs text-slate-300">Deco Status</span>
+                <div id="phys-dcs-status" class="text-lg font-extrabold font-mono text-emerald-400 mt-1">WITHIN NDL</div>
+                <p id="phys-dcs-note" class="text-[11px] text-emerald-200/80 mt-1"></p>
+              </div>
+              <div id="phys-narc-card" class="rounded-xl bg-abyss border border-slate-800 p-4">
+                <span class="text-xs text-slate-400">Narcosis Risk</span>
+                <div id="phys-narc-status" class="text-lg font-extrabold font-mono text-sky-300 mt-1">NEGLIGIBLE</div>
+                <p id="phys-narc-note" class="text-[11px] text-slate-400 mt-1"></p>
+              </div>
+            </div>
+          </div>
+        `;
+        updatePhysLab();
+      } else {
+        slot.innerHTML = '';
+      }
+    }
+
+    function setLabDepth(m) {
+      document.getElementById('depth-range').value = m;
+      updatePhysicsLab(m);
+    }
+
+    function updatePhysicsLab(val) {
+      const depth = parseInt(val, 10);
+      const feet = Math.round(depth * 3.28084);
+      const gauge = depth / 10;
+      const abs = gauge + 1;
+      const volPct = Math.round((1 / abs) * 100);
+      document.getElementById('sim-depth-display').textContent = `${depth} m`;
+      document.getElementById('sim-feet-display').textContent = `(${feet} ft)`;
+      document.getElementById('sim-abs-pressure').textContent = `${abs.toFixed(1)} bar`;
+      document.getElementById('sim-gauge-pressure').textContent = `Gauge: ${gauge.toFixed(1)} + 1.0 atm`;
+      document.getElementById('sim-volume-pct').textContent = `${volPct}%`;
+      const size = Math.max(10, Math.round(34 * Math.sqrt(1 / abs)));
+      const b = document.getElementById('sim-balloon');
+      b.style.width = `${size}px`;
+      b.style.height = `${size}px`;
+      document.getElementById('sim-air-rate').textContent = `${abs.toFixed(1)}x`;
+
+      document.getElementById('swatch-red').style.opacity = depth >= 5 ? '0.15' : '1';
+      document.getElementById('swatch-orange').style.opacity = depth >= 10 ? '0.15' : '1';
+      document.getElementById('swatch-yellow').style.opacity = depth >= 20 ? '0.15' : '1';
+      document.getElementById('swatch-green').style.opacity = depth >= 30 ? '0.25' : '1';
+      document.getElementById('sim-color-note').textContent =
+        depth < 5 ? 'Full spectrum visible' :
+        depth < 10 ? 'Red absorbed' :
+        depth < 20 ? 'Red & orange absorbed' :
+        depth < 30 ? 'Only green & blue remain' : 'Blue twilight only';
+    }
+
+    function getApproxNDL(depth) {
+      if (depth <= 10) return 145;
+      if (depth <= 12) return 110;
+      if (depth <= 14) return 85;
+      if (depth <= 16) return 68;
+      if (depth <= 18) return 55;
+      if (depth <= 20) return 45;
+      if (depth <= 22) return 37;
+      if (depth <= 25) return 29;
+      if (depth <= 28) return 22;
+      if (depth <= 30) return 18;
+      if (depth <= 33) return 14;
+      return 11;
+    }
+
+    function updatePhysLab() {
+      const depth = parseInt(document.getElementById('phys-depth-slider').value, 10);
+      const time = parseInt(document.getElementById('phys-time-slider').value, 10);
+      const bar = (depth / 10) + 1;
+      const ppN2 = bar * 0.79;
+      const ndl = getApproxNDL(depth);
+      const margin = ndl - time;
+
+      document.getElementById('phys-depth-val').textContent = `${depth} m (${bar.toFixed(1)} bar)`;
+      document.getElementById('phys-time-val').textContent = `${time} min`;
+      document.getElementById('phys-ppn2').textContent = `${ppN2.toFixed(2)} bar`;
+      document.getElementById('phys-ndl').textContent = `~${ndl} min`;
+
+      const dCard = document.getElementById('phys-dcs-card');
+      const dStatus = document.getElementById('phys-dcs-status');
+      const dNote = document.getElementById('phys-dcs-note');
+      if (margin > 10) {
+        dCard.className = 'rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-4';
+        dStatus.className = 'text-lg font-extrabold font-mono text-emerald-400 mt-1';
+        dStatus.textContent = 'WITHIN NDL';
+        dNote.textContent = `${margin} min buffer left`;
+      } else if (margin >= 0) {
+        dCard.className = 'rounded-xl bg-amber-950/35 border border-amber-500/45 p-4';
+        dStatus.className = 'text-lg font-extrabold font-mono text-amber-400 mt-1';
+        dStatus.textContent = 'NEAR LIMIT';
+        dNote.textContent = `Only ${margin} min left`;
+      } else {
+        dCard.className = 'rounded-xl bg-rose-950/40 border border-rose-500/50 p-4';
+        dStatus.className = 'text-lg font-extrabold font-mono text-rose-400 mt-1';
+        dStatus.textContent = 'DECO EXCEEDED';
+        dNote.textContent = `+${Math.abs(margin)} min over NDL`;
+      }
+
+      const nStatus = document.getElementById('phys-narc-status');
+      const nNote = document.getElementById('phys-narc-note');
+      if (depth < 25) {
+        nStatus.className = 'text-lg font-extrabold font-mono text-sky-300 mt-1';
+        nStatus.textContent = 'NEGLIGIBLE';
+        nNote.textContent = 'Clear focus (<25m)';
+      } else if (depth <= 30) {
+        nStatus.className = 'text-lg font-extrabold font-mono text-amber-300 mt-1';
+        nStatus.textContent = 'MILD ONSET';
+        nNote.textContent = 'Ascend slightly to clear';
+      } else {
+        nStatus.className = 'text-lg font-extrabold font-mono text-rose-300 mt-1';
+        nStatus.textContent = 'MODERATE';
+        nNote.textContent = 'Impaired judgment (>30m)';
+      }
+    }
+
+    // =========================================================================
+    // EXAM ENGINE
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = arr.map(item => ({ ...item, options: [...item.options] }));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initExam(ch, shuffle = false) {
+      examState.questions = shuffle ? shuffleArray(ch.questions) : ch.questions.map(q => ({ ...q, options: [...q.options] }));
+      examState.currentIndex = 0;
+      examState.userAnswers = new Array(examState.questions.length).fill(null);
+      examState.flagged = new Array(examState.questions.length).fill(false);
+      examState.submitted = false;
+      examState.secondsElapsed = 0;
+      stopExamTimer();
+      document.getElementById('exam-timer').textContent = '00:00';
+      document.getElementById('exam-warning-box').classList.add('hidden');
+      document.getElementById('exam-active-panel').classList.remove('hidden');
+      document.getElementById('exam-results-panel').classList.add('hidden');
+      renderQuestionNav();
+      renderCurrentQuestion();
+    }
+
+    function startExamTimer() {
+      stopExamTimer();
+      examState.timerInterval = setInterval(() => {
+        examState.secondsElapsed++;
+        document.getElementById('exam-timer').textContent = formatTime(examState.secondsElapsed);
+      }, 1000);
+    }
+
+    function stopExamTimer() {
+      if (examState.timerInterval) {
+        clearInterval(examState.timerInterval);
+        examState.timerInterval = null;
+      }
+    }
+
+    function formatTime(secs) {
+      return `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+    }
+
+    function renderQuestionNav() {
+      const grid = document.getElementById('question-nav-grid');
+      grid.innerHTML = '';
+      let answered = 0;
+      examState.questions.forEach((_, idx) => {
+        const isAns = examState.userAnswers[idx] !== null;
+        const isFlag = examState.flagged[idx];
+        const isCur = idx === examState.currentIndex;
+        if (isAns) answered++;
+
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          examState.currentIndex = idx;
+          document.getElementById('exam-warning-box').classList.add('hidden');
+          renderQuestionNav();
+          renderCurrentQuestion();
+        };
+        let cls = 'h-9 rounded-lg font-mono text-xs font-bold transition border ';
+        if (isCur) cls += 'ring-2 ring-white ';
+        if (isFlag) cls += 'bg-amber-400 text-abyss border-amber-300';
+        else if (isAns) cls += 'bg-cyan-500 text-abyss border-cyan-400';
+        else cls += 'bg-abyss text-slate-300 border-slate-700 hover:border-slate-500';
+        btn.className = cls;
+        grid.appendChild(btn);
+      });
+      document.getElementById('exam-answered-count').textContent = `${answered} / ${examState.questions.length}`;
+    }
+
+    function renderCurrentQuestion() {
+      const idx = examState.currentIndex;
+      const q = examState.questions[idx];
+      const total = examState.questions.length;
+
+      document.getElementById('q-number-label').textContent = `Question ${idx + 1} of ${total} • ${q.topic}`;
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      const flagBtn = document.getElementById('btn-flag-question');
+      const flagText = document.getElementById('flag-btn-text');
+      if (examState.flagged[idx]) {
+        flagBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-amber-500/20 border-amber-400 text-amber-300';
+        flagText.textContent = 'Flagged';
+      } else {
+        flagBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-abyss border-slate-700 text-slate-300 hover:text-amber-300';
+        flagText.textContent = 'Flag for Review';
+      }
+
+      const list = document.getElementById('q-options-list');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, optIdx) => {
+        const sel = examState.userAnswers[idx] === optIdx;
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          examState.userAnswers[idx] = optIdx;
+          document.getElementById('exam-warning-box').classList.add('hidden');
+          renderQuestionNav();
+          renderCurrentQuestion();
+        };
+        btn.className = sel
+          ? 'w-full text-left p-4 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-white flex items-start gap-3 transition'
+          : 'w-full text-left p-4 rounded-xl border border-slate-800 bg-abyss hover:border-slate-600 text-slate-200 flex items-start gap-3 transition';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${sel ? 'bg-cyan-400 text-abyss' : 'bg-slate-800 text-slate-300'}">${letters[optIdx]}</span>
+          <span class="text-sm sm:text-base">${opt}</span>
+        `;
+        list.appendChild(btn);
+      });
+
+      document.getElementById('btn-prev-q').disabled = idx === 0;
+      document.getElementById('btn-next-q').classList.toggle('hidden', idx === total - 1);
+    }
+
+    function toggleFlagCurrent() {
+      examState.flagged[examState.currentIndex] = !examState.flagged[examState.currentIndex];
+      renderQuestionNav();
+      renderCurrentQuestion();
+    }
+
+    function navigateQuestion(delta) {
+      const next = examState.currentIndex + delta;
+      if (next >= 0 && next < examState.questions.length) {
+        examState.currentIndex = next;
+        document.getElementById('exam-warning-box').classList.add('hidden');
+        renderQuestionNav();
+        renderCurrentQuestion();
+      }
+    }
+
+    function attemptSubmitExam() {
+      const unanswered = examState.userAnswers.filter(a => a === null).length;
+      if (unanswered > 0) {
+        document.getElementById('exam-warning-text').textContent = `You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Submit anyway?`;
+        document.getElementById('exam-warning-box').classList.remove('hidden');
+        return;
+      }
+      gradeExam();
+    }
+
+    function gradeExam() {
+      examState.submitted = true;
+      stopExamTimer();
+
+      let correct = 0;
+      const total = examState.questions.length;
+      examState.questions.forEach((q, idx) => {
+        if (examState.userAnswers[idx] === q.correctIndex) correct++;
+      });
+
+      const pct = Math.round((correct / total) * 100);
+      const passed = pct >= 80;
+
+      // Save to localStorage
+      const prev = progressData.chapters[activeChapterId] || { bestPct: 0, passed: false, attempts: 0 };
+      const updated = {
+        bestPct: Math.max(prev.bestPct || 0, pct),
+        passed: prev.passed || passed,
+        attempts: (prev.attempts || 0) + 1
+      };
+      progressData.chapters[activeChapterId] = updated;
+      saveProgress(progressData);
+
+      // Update status pill + sidebar
+      const statusPill = document.getElementById('ch-status-pill');
+      if (updated.passed) {
+        statusPill.textContent = `✓ Passed • Best ${updated.bestPct}%`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        statusPill.textContent = `Attempted • Best ${updated.bestPct}%`;
+        statusPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      }
+      renderSidebar();
+
+      const hero = document.getElementById('results-hero-card');
+      const badge = document.getElementById('result-status-badge');
+      const pctEl = document.getElementById('result-percentage');
+      if (passed) {
+        hero.className = 'rounded-2xl bg-gradient-to-r from-emerald-950/70 via-deep to-slate-900 border border-emerald-500/40 p-6 sm:p-8 shadow-2xl';
+        badge.textContent = 'PASS (≥80%)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        pctEl.className = 'text-3xl font-extrabold font-mono text-emerald-400';
+        document.getElementById('result-headline').textContent = 'Chapter Passed!';
+        document.getElementById('result-subtext').textContent = 'Your score and completion badge have been saved to your dashboard.';
+      } else {
+        hero.className = 'rounded-2xl bg-gradient-to-r from-rose-950/70 via-deep to-slate-900 border border-rose-500/40 p-6 sm:p-8 shadow-2xl';
+        badge.textContent = 'BELOW 80%';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        pctEl.className = 'text-3xl font-extrabold font-mono text-rose-400';
+        document.getElementById('result-headline').textContent = 'Review Required';
+        document.getElementById('result-subtext').textContent = 'Check the rationales below, review the Study Module, and try again.';
+      }
+
+      pctEl.textContent = `${pct}%`;
+      document.getElementById('result-fraction').textContent = `${correct} / ${total}`;
+      document.getElementById('result-time').textContent = formatTime(examState.secondsElapsed);
+      document.getElementById('result-best').textContent = `${updated.bestPct}%`;
+      document.getElementById('btn-next-chapter').textContent = activeChapterId < COURSE_DATA.length ? 'Next Chapter →' : 'Back to Dashboard';
+
+      const list = document.getElementById('results-breakdown-list');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      examState.questions.forEach((q, idx) => {
+        const uAns = examState.userAnswers[idx];
+        const ok = uAns === q.correctIndex;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl bg-deep border p-5 ${ok ? 'border-emerald-500/30' : 'border-rose-500/40'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-mono font-bold text-slate-400">Q${idx + 1} • ${q.topic}</span>
+            <span class="text-xs font-mono font-bold ${ok ? 'text-emerald-400' : 'text-rose-400'}">${ok ? '✓ CORRECT' : '✕ INCORRECT'}</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-white mb-3">${q.prompt}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs mb-3">
+            <div class="p-3 rounded-xl border ${ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/30 border-rose-500/30 text-rose-200'}">
+              <span class="opacity-75 block mb-0.5">Your Answer</span>
+              <strong>${uAns !== null ? `${letters[uAns]}. ${q.options[uAns]}` : 'Unanswered'}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-abyss border border-slate-700 text-cyan-200">
+              <span class="text-slate-400 block mb-0.5">Correct Answer</span>
+              <strong>${letters[q.correctIndex]}. ${q.options[q.correctIndex]}</strong>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-abyss/90 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-cyan-400">Rationale:</strong> ${q.explanation}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('exam-active-panel').classList.add('hidden');
+      document.getElementById('exam-results-panel').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function retakeCurrentExam() {
+      const ch = COURSE_DATA.find(c => c.id === activeChapterId);
+      initExam(ch, true);
+      startExamTimer();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      openDashboard();
+    });
+  </script>
+</body>
+</html>
